@@ -1,47 +1,84 @@
 # Law & AI Innovation Portfolio | 法律与 AI 创新作品集
 
-**By a Chinese Lawyer | 由中国执业律师打造**
+**杜冠甫 · 律师 & 专利代理师 | Du Guanfu · Lawyer & Patent Attorney**
 
-A collection of professional **HTML Frontend Tools** and custom AI expert systems (skills) designed by a practicing Chinese lawyer to bridge the gap between complex Chinese legal workflows and modern artificial intelligence.
+🌐 **Website | 个人网站**: [https://duguanfu.cloud](https://duguanfu.cloud)
+📧 **Email**: duguanfu@huashang.cn
+📍 **Location | 所在地**: 深圳 Shenzhen, China
 
-由中国执业律师精心设计的专业 **HTML 前端工具** 和定制化 AI 专家系统（Skills），旨在连接中国复杂的法律工作流与现代人工智能。
+---
+
+## 👤 About Me | 关于我
+
+国内少有的具有 **"工学 + 法律"** 双重背景的知识产权律师。我致力于在人工智能、大数据、复杂专利分析等科技前沿领域，为企业提供穿透技术底层逻辑的法律保障。
+
+One of the rare IP lawyers in China with a dual background in **Engineering + Law**. I specialize in helping enterprises navigate the intersection of cutting-edge technology (AI, big data, complex patent analysis) and legal compliance.
+
+### ⚖️ Core Practice Areas | 核心专长
+- **AI 治理与算法合规 | AI Governance & Algorithm Compliance**: Reviewing AI agent (Skills) development, data compliance, and cross-border data security.
+- **高壁垒专利博弈 | High-Stakes Patent Litigation**: Specializing in pharma (Paragraph IV), semiconductors, autonomous driving, and other deep-tech fields.
+- **全生命周期 FTO | Full-Lifecycle Freedom-to-Operate**: Penetrating technical risk analysis for tech companies expanding globally.
+
+### 🎓 Education | 教育背景
+| 学校 | 专业 |
+| :--- | :--- |
+| 西南政法大学 Southwest University of Political Science & Law | 法律硕士 Master of Law |
+| 重庆大学 Chongqing University | 热能与动力工程 工学学士 B.Eng. in Thermal Energy & Power Engineering |
+
+### 🏢 Representative Clients | 代表客户
+**顺丰控股** · **华为技术** · **美的集团** · **南方科技大学** · 小天才科技 · 倍轻松科技 · 长沙智能驾驶研究院
 
 ---
 
 ## 🏆 Project Showcase | 项目展示
 
-### ⚖️ HTML Frontend Tools (Chinese Legal Context) | HTML 前端工具 (中国法律背景)
-Pure browser-based tools refined through legal practice. These are lightweight, single-file applications that run entirely on the client side, ensuring privacy and compliance with Chinese legal data standards.
-经过法律实务优化的纯浏览器前端工具。这些是轻量级的单文件应用，完全在客户端运行，确保了隐私性并符合中国法律数据标准。
+### ⚖️ HTML Frontend Tools | 法律 HTML 前端工具
+Pure browser-based tools refined through legal practice. Lightweight, single-file applications with 100% client-side logic for data privacy.
+经过法律实务优化的纯前端工具，完全客户端运行，保证数据隐私。
 
-- **[Work Injury Calculator | 工伤赔偿计算器](work-injury-calculator/)** - Precise estimates based on the latest Chinese Social Insurance Regulations. (基于中国最新工伤保险条例的精确计算)
-- **[Litigation Fee Calculator | 诉讼费计算器](litigation-fee-calculator/)** - Swift estimation of court costs based on Supreme People's Court standards. (遵循最高法院标准的诉讼费快速估算)
-- **[Interest Calculator | 利息计算器](interest-calculator/)** - Calculate interest based on Chinese LPR and judicial interpretation. (基于中国 LPR 和司法解释的利息计算)
-- **[Evidence List Tool | 证据清单工具](evidence-list-tool/)** - Simplify evidence organization for Chinese court procedures. (针对中国法庭程序的证据组织工具)
+| 项目 | 描述 | 法律依据 |
+| :--- | :--- | :--- |
+| **[Work Injury Calculator \| 工伤赔偿计算器](work-injury-calculator/)** | Injury compensation estimates | 《工伤保险条例》|
+| **[Litigation Fee Calculator \| 诉讼费计算器](litigation-fee-calculator/)** | Court fee estimation | 最高人民法院《诉讼费用交纳办法》|
+| **[Interest Calculator \| 利息计算器](interest-calculator/)** | Litigation interest with LPR | 中国人民银行 LPR & 司法解释 |
+| **[Evidence List Tool \| 证据清单工具](evidence-list-tool/)** | Trial evidence organizer | 中国民事诉讼证据规则 |
 
-### 🤖 AI Agent UI | AI Agent 界面
-HTML-based interfaces for advanced agentic systems tailored for professional due diligence.
-针对专业尽职调查定制的先进 Agent 系统交互界面。
-
-- **[Foreign Trade Agent | 外贸背调 Agent](foreign-trade-agent/)** - A B2B lead enrichment system UI for deep corporate due diligence and strategic outreach. (用于深度企业尽职调查和战略拓展的 B2B 线索增强系统界面)
+### 🤖 AI Agent | AI Agent 系统
+- **[Foreign Trade Agent \| 外贸背调 Agent](foreign-trade-agent/)** - B2B lead enrichment & corporate due diligence system. (企业背调与外贸情报 AI 系统)
 
 ### 🧩 Custom AI Skills | 定制化 AI Skills
-Highly specialized prompt engineering systems developed from a lawyer's perspective to solve niche professional problems.
-从律师视角开发的专业提示词工程系统，解决细分领域的专业痛点。
+Expert prompt systems built from a practicing lawyer's perspective.
+由执业律师视角构建的专业 AI 提示词系统。
 
-- **[Criminal Confession Analysis | 刑事供述分析助手](criminal-confession-skill/)** - Assistant for analyzing criminal statements based on Chinese criminal procedure logic. (基于中国刑事诉讼逻辑的供述分析助手)
-- **[AI Shorts Creation | AI 短视频创作助手](ai-shorts-video-skill/)** - Streamlined workflow for generating scripts and assets for short-form AI videos. (用于生成短视频脚本和素材的流水线)
-- **[Pharma Patent Analysis | 医药专利分析](pharma-patent-analysis-skill/)** - Professional analysis of pharmaceutical IP within the Chinese and global regulatory landscape. (中国及全球监管背景下的专业医药专利分析)
-- **[Tech Article Publishing | 技术文章发布助手](tech-article-publish-skill/)** - Optimization assistant for drafting and formatting technical content. (用于起草和格式化技术内容的优化助手)
-- **[Work Injury Standards | 工伤鉴别标准查询](work-injury-standards-skill/)** - Expert query assistant for Chinese labor disability rating standards. (针对中国劳动伤残等级标准的专家查询助手)
+- **[Criminal Confession Analysis \| 刑事供述分析](criminal-confession-skill/)** - Based on Chinese Criminal Procedure Law (《刑事诉讼法》)
+- **[Pharma Patent Analysis \| 医药专利分析](pharma-patent-analysis-skill/)** - Dual-language (CN/EN), global & Chinese IP regulations
+- **[AI Shorts Creation \| AI 短视频创作](ai-shorts-video-skill/)** - Automated video script generation workflow
+- **[Tech Article Publishing \| 技术文章发布](tech-article-publish-skill/)** - SEO & structure-optimized drafting assistant
+- **[Work Injury Standards \| 工伤鉴别标准](work-injury-standards-skill/)** - Labor disability rating query assistant (《劳动能力鉴定标准》)
+
+---
+
+## 📬 Contact & Connect | 联系我
+
+| 方式 | 信息 |
+| :--- | :--- |
+| 🌐 Website | [duguanfu.cloud](https://duguanfu.cloud) |
+| 📧 Email | duguanfu@huashang.cn |
+| 💬 微信 WeChat | duguanfu001 |
+| 📣 公众号 Official Account | IP资讯 |
+
+<table>
+  <tr>
+    <td align="center"><b>个人微信 | Personal WeChat</b></td>
+    <td align="center"><b>公众号 | Official Account</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="wechat-personal-qr.jpg" width="160" alt="Personal WeChat QR Code"></td>
+    <td align="center"><img src="oa-qr.jpg" width="160" alt="Official Account QR Code"></td>
+  </tr>
+</table>
 
 ---
 
-## 🚀 About the Author | 关于作者
-**Practicing Chinese Lawyer & AI Enthusiast | 中国执业律师 & AI 爱好者**
-Exploring the intersection of professional legal logic and AI prompt engineering. I build tools that make the law more accessible and AI more professional.
-深耕于法律专业逻辑与 AI 提示词工程的交集。我致力于构建让法律更易触达、让 AI 更专业的工具。
-
----
+*"要记得敢于去相信。" — © 2026 DUGUANFU.CLOUD*
 *Created with focus on performance, legal logic, and professional utility.*
-*注重性能、法律逻辑和专业实用性。*
