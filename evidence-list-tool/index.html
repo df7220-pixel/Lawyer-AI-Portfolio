@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>证据清单制作工具</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 { text-align: center; color: #333; margin-bottom: 20px; }
+    .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .card-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #1890ff; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: 500; color: #555; }
+    input, select, textarea { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1890ff; }
+    .row { display: flex; gap: 15px; }
+    .col { flex: 1; }
+    .folder-upload { border: 2px dashed #ddd; border-radius: 8px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.3s; }
+    .folder-upload:hover { border-color: #1890ff; background: #f0f7ff; }
+    .folder-upload.dragover { border-color: #1890ff; background: #e6f7ff; }
+    .folder-upload-icon { font-size: 48px; margin-bottom: 10px; }
+    .file-count { background: #52c41a; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 10px; }
+    .evidence-list { margin-top: 15px; }
+    .evidence-item { background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 10px; position: relative; border-left: 4px solid #ddd; transition: all 0.2s; cursor: default; }
+    .evidence-item.has-group { border-left-color: #1890ff; }
+    .evidence-item.dragging { opacity: 0.5; background: #e6f7ff; border: 1px dashed #1890ff; }
+    .drag-handle { cursor: move; color: #999; padding: 0 5px; user-select: none; font-size: 20px; }
+    .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; }
+    .btn-primary { background: #1890ff; color: white; }
+    .btn-success { background: #52c41a; color: white; }
+    .btn-danger { background: #ff4d4f; color: white; }
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+    .output-section { display: none; }
+    .output-section.show { display: block; }
+    #outputContent { background: #525659; padding: 20px; border-radius: 4px; }
+    .a4-preview { background: #fff; width: 210mm; min-height: 297mm; padding: 15mm; margin: 0 auto; box-shadow: 0 0 10px rgba(0,0,0,0.3); font-family: "Microsoft YaHei", "SimSun", sans-serif; }
+    .a4-preview h2 { text-align: center; margin-bottom: 15px; font-size: 16pt; }
+    .a4-preview table { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; border: 0.5pt solid #000; }
+    .a4-preview thead { display: table-header-group; }
+    .a4-preview tr { page-break-inside: avoid; }
+    .a4-preview th, .a4-preview td { border: 0.5pt solid #000; padding: 6px 8px; text-align: left; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; font-weight: normal; outline: none; }
+    .a4-preview td[contenteditable="true"]:hover { background-color: #fffde7; }
+    .a4-preview td[contenteditable="true"]:focus { background-color: #fffde7; box-shadow: inset 0 0 0 1px #1890ff; }
+    .usage-guide { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; padding: 15px 20px; margin-bottom: 20px; }
+    .usage-guide-title { font-size: 16px; font-weight: bold; color: #d48806; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .usage-guide-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .usage-step { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.5; color: #555; }
+    .usage-step-number { background: #d48806; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; flex-shrink: 0; }
+    .slider-group { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .slider-group label { width: 85px; margin-bottom: 0; font-size: 12px; flex-shrink: 0; }
+    .slider-group input[type="range"] { flex: 1; cursor: pointer; }
+    .slider-value { width: 40px; font-size: 11px; color: #666; text-align: right; }
+    .signature-row { display: flex; justify-content: flex-end; margin-top: 30px; font-size: 11pt; }
+    .signature-box { display: inline-block; width: 250px; }
+    .signature-line { border-bottom: 0.5pt solid #000; display: inline-block; width: 180px; min-height: 1.5em; vertical-align: bottom; outline: none; }
+    @media print {
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body * { visibility: hidden; }
+      .container { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      #outputSection, #outputContent, .card.output-section { margin: 0 !important; padding: 0 !important; display: block !important; background: #fff !important; box-shadow: none !important; }
+      #outputContent, #outputContent * { visibility: visible; }
+      .a4-preview { box-shadow: none !important; width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; }
+      .usage-guide, .card:not(.output-section), .btn-group, .preview-settings-panel, #outputSection > .card-title { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>证据清单制作工具</h1>
+
+    <datalist id="source-list">
+      <option value="原告提供">原告提供</option>
+      <option value="被告提供">被告提供</option>
+      <option value="法院调取">法院调取</option>
+      <option value="第三方提供">第三方提供</option>
+      <option value="鉴定机构出具">鉴定机构出具</option>
+      <option value="公证机关公证">公证机关公证</option>
+      <option value="行政机关提供">行政机关提供</option>
+      <option value="当事人提供">当事人提供</option>
+      <option value="律师事务所调取">律师事务所调取</option>
+    </datalist>
+
+    <datalist id="form-list">
+      <option value="原件">原件</option>
+      <option value="复印件">复印件</option>
+      <option value="打印件">打印件</option>
+      <option value="电子数据">电子数据</option>
+    </datalist>
+
+    <div class="card usage-guide">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div class="usage-guide-title" style="margin-bottom: 0;">📋 功能指南与数据安全</div>
+        <div class="btn-group" style="margin-top: 0;">
+          <button class="btn btn-primary" style="background:#1890ff; padding: 6px 15px; font-size: 13px;" onclick="exportData()">备份数据 (JSON)</button>
+          <button class="btn btn-primary" style="background:#52c41a; padding: 6px 15px; font-size: 13px;" onclick="importData()">恢复备份文件</button>
+        </div>
+      </div>
+      <div class="usage-guide-steps">
+        <div class="usage-step"><span class="usage-step-number">1</span><div><strong>批量导入与识别</strong><br>支持直接上传整个文件夹，程序将根据文件名智能自动匹配证明目的模板。</div></div>
+        <div class="usage-step"><span class="usage-step-number">2</span><div><strong>灵活排序与分组</strong><br>按住左侧 ☰ 图标可自由拖拽调整证据顺序；支持将多个证据归并为一组共用一个证明目的。</div></div>
+        <div class="usage-step"><span class="usage-step-number">3</span><div><strong>便捷录入</strong><br>点击证明目的下方的预设标签可实现一键秒填，支持通过下拉列表快速选择来源与形式。</div></div>
+        <div class="usage-step"><span class="usage-step-number">4</span><div><strong>智能预览与微调</strong><br>生成预览后，表格中所有文字均可点击直接修改。通过滑块可精细调节各列占比及页边距。</div></div>
+      </div>
+      <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ffe58f; font-size: 12px; color: #856404;">
+        <strong>🛡️ 隐私与运行提示：</strong> 本工具为纯前端应用，<strong>不会收集或上传任何数据到服务器</strong>，所有操作均在浏览器本地完成。您可以直接通过浏览器“另存为”将本页面下载到本地电脑，无需联网即可直接双击运行。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">证据录入</div>
+      <div class="form-group">
+        <label>文件夹上传 <span id="fileCount" class="file-count" style="display:none">0个文件</span></label>
+        <div class="folder-upload" id="folderUpload"><div class="folder-upload-icon">📁</div><div>点击上传证据文件夹</div><input type="file" id="folderInput" webkitdirectory directory multiple style="display:none"></div>
+        <div class="folder-path" id="folderPath" style="display:none; margin-top:10px; background:#f0f7ff; padding:10px; border-radius:4px; justify-content:space-between; align-items:center;"><span id="folderPathText"></span><button class="btn btn-danger" style="padding: 2px 10px; font-size: 12px;" onclick="clearFolder()">清除</button></div>
+      </div>
+      <div class="form-group">
+        <label>证据列表管理 <span id="evidenceCount" class="file-count">0项</span></label>
+        <div class="evidence-list" id="evidenceList"></div>
+        <button class="btn btn-primary" onclick="addEvidenceItem()">+ 手动添加证据项</button>
+      </div>
+      <div class="btn-group"><button class="btn btn-success" onclick="generateEvidenceList()">生成清单预览</button><button class="btn btn-danger" onclick="resetForm()">重置全部内容</button></div>
+    </div>
+
+    <div class="card output-section" id="outputSection">
+      <div class="card-title">预览与导出 (点击文字可直接修改)</div>
+      <div style="margin-bottom: 15px; font-size: 13px; color: #666; background: #f0f7ff; padding: 10px; border-radius: 4px; border-left: 4px solid #1890ff;">
+        <strong>制作者：杜冠甫律师</strong> | 更多AI法律领域工具及知识，请访问 <strong>Duguanfu.Cloud</strong>
+      </div>
+      <div class="preview-settings-panel" style="padding: 15px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fafafa; margin-bottom: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <strong>排版百分比调控面板</strong>
+          <button onclick="resetAllStyles()" style="padding: 2px 10px; font-size: 11px; background: #ff4d4f; color: white; border: none; border-radius: 4px; cursor: pointer;">重置排版</button>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="slider-group"><label>字体大小</label><input type="range" id="fontSizeSlider" min="8" max="16" value="11" oninput="updateStyles()"><span class="slider-value" id="fontSizeValue">11pt</span></div>
+            <div class="slider-group"><label>行高间距</label><input type="range" id="lineHeightSlider" min="10" max="30" value="16" oninput="updateStyles()"><span class="slider-value" id="lineHeightValue">1.6</span></div>
+            <div class="slider-group"><label>页边距(mm)</label><input type="range" id="marginSlider" min="5" max="40" value="15" oninput="updateStyles()"><span class="slider-value" id="marginValue">15mm</span></div>
+            <div class="slider-group"><label>边框粗细</label><input type="range" id="borderWidthSlider" min="1" max="20" value="5" oninput="updateStyles()"><span class="slider-value" id="borderWidthValue">0.5pt</span></div>
+          </div>
+          <div class="col" style="border-left: 1px solid #eee; padding-left: 20px;">
+            <div class="slider-group"><label>序号占比</label><input type="range" id="colSeq" min="3" max="15" value="5" oninput="updateStyles()"><span class="slider-value" id="colSeqValue">5%</span></div>
+            <div class="slider-group"><label>名称占比</label><input type="range" id="colName" min="10" max="40" value="20" oninput="updateStyles()"><span class="slider-value" id="colNameValue">20%</span></div>
+            <div class="slider-group"><label>目的占比</label><input type="range" id="colProof" min="20" max="60" value="35" oninput="updateStyles()"><span class="slider-value" id="colProofValue">35%</span></div>
+            <div class="slider-group"><label>来源占比</label><input type="range" id="colSource" min="5" max="20" value="10" oninput="updateStyles()"><span class="slider-value" id="colSourceValue">10%</span></div>
+            <div class="slider-group"><label>形式占比</label><input type="range" id="colForm" min="5" max="15" value="10" oninput="updateStyles()"><span class="slider-value" id="colFormValue">10%</span></div>
+            <div class="slider-group"><label>页码占比</label><input type="range" id="colPage" min="5" max="15" value="10" oninput="updateStyles()"><span class="slider-value" id="colPageValue">10%</span></div>
+            <div class="slider-group"><label>备注占比</label><input type="range" id="colRemark" min="5" max="20" value="10" oninput="updateStyles()"><span class="slider-value" id="colRemarkValue">10%</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="outputContent"></div>
+      <div class="btn-group"><button class="btn btn-primary" onclick="exportWord()">导出 Word 文件 (.doc)</button><button class="btn btn-success" onclick="window.print()">立即打印 (A4)</button></div>
+    </div>
+  </div>
+
+  <script>
+    const LAW_TEMPLATES = { 
+      '主体': '证明本案主体的合法身份及诉讼主体资格。', 
+      '合同': '证明原、被告之间存在合法有效的合同关系，以及双方约定的权利义务内容。', 
+      '支付': '证明原告已按约履行了支付义务，被告已收到相应款项。', 
+      '交付': '证明原告已按约履行了货物/劳务的交付义务。', 
+      '催款': '证明原告曾多次向被告催要欠款，被告知晓其还款义务。', 
+      '沟通': '证明双方就争议事实进行过沟通协商的过程及具体内容。',
+      '违约': '证明被告存在违约行为，应当承担相应的违约责任。',
+      '损失': '证明原告因被告的违约/侵权行为所遭受的具体损失数额及计算依据。',
+      '证据': '证明相关事实客观真实、合法关联。'
+    };
+    const KEYWORD_RULES = [{ keywords: ['身份证', '营业执照', '主体'], template: '主体' }, { keywords: ['合同', '协议', '订单'], template: '合同' }, { keywords: ['支付', '转账', '付款'], template: '支付' }, { keywords: ['送货', '签收', '交付'], template: '交付' }, { keywords: ['催款', '律师函'], template: '催款' }, { keywords: ['微信', '聊天', '短信'], template: '沟通' }];
+    let evidenceItems = [], currentFolderName = '', groups = {};
+
+    function saveData() { localStorage.setItem('evidence_maker_data', JSON.stringify({ evidenceItems, currentFolderName, groups })); }
+    function loadData() {
+      const saved = localStorage.getItem('evidence_maker_data');
+      if (saved) { try { const data = JSON.parse(saved); evidenceItems = data.evidenceItems || []; currentFolderName = data.currentFolderName || ''; groups = data.groups || {}; if (evidenceItems.length > 0) renderEvidenceItems(); if (currentFolderName) showFolderPath(); } catch (e) { console.error(e); } }
+    }
+    function exportData() { const blob = new Blob([JSON.stringify({ evidenceItems, currentFolderName, groups }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `证据清单备份_${Date.now()}.json`; a.click(); }
+    function importData() { const input = document.createElement('input'); input.type = 'file'; input.accept = '.json'; input.onchange = (e) => { const reader = new FileReader(); reader.onload = (event) => { const data = JSON.parse(event.target.result); evidenceItems = data.evidenceItems; currentFolderName = data.currentFolderName; groups = data.groups; renderEvidenceItems(); showFolderPath(); saveData(); alert('数据恢复成功'); }; reader.readAsText(e.target.files[0]); }; input.click(); }
+    document.getElementById('folderUpload').onclick = () => document.getElementById('folderInput').click();
+    document.getElementById('folderInput').onchange = (e) => processFiles(e.target.files);
+
+    function processFiles(files) {
+      if (files.length === 0) return;
+      currentFolderName = files[0].webkitRelativePath ? files[0].webkitRelativePath.split('/')[0] : '上传的文件';
+      evidenceItems = Array.from(files).filter(f => f.size > 0).map((file, index) => {
+        let legalFact = LAW_TEMPLATES['证据'];
+        for (const rule of KEYWORD_RULES) { if (rule.keywords.some(kw => file.name.includes(kw))) { legalFact = LAW_TEMPLATES[rule.template]; break; } }
+        return { id: Date.now() + index, name: `《${file.name.replace(/\.[^/.]+$/, '')}》`, source: '', evidenceForm: '', pageRange: '', legalFact, groupId: '' };
+      });
+      renderEvidenceItems(); showFolderPath(); saveData();
+    }
+    function showFolderPath() { document.getElementById('folderPath').style.display = 'flex'; document.getElementById('folderPathText').textContent = '已选文件夹: ' + currentFolderName; }
+    function clearFolder() { currentFolderName = ''; evidenceItems = []; groups = {}; document.getElementById('folderPath').style.display = 'none'; renderEvidenceItems(); saveData(); }
+    function addEvidenceItem() { evidenceItems.push({ id: Date.now(), name: '', source: '', evidenceForm: '', pageRange: '', legalFact: '', groupId: '' }); renderEvidenceItems(); saveData(); }
+
+    function renderEvidenceItems() {
+      const container = document.getElementById('evidenceList');
+      document.getElementById('evidenceCount').textContent = evidenceItems.length + '项';
+      container.innerHTML = evidenceItems.map((item, index) => {
+        const templateTags = Object.keys(LAW_TEMPLATES).map(key => 
+          `<span style="display:inline-block; padding:2px 6px; margin:2px; background:#e6f7ff; border:1px solid #91d5ff; color:#1890ff; border-radius:4px; font-size:11px; cursor:pointer;" onclick="applyTemplate(${item.id}, '${key}')">${key}</span>`
+        ).join('');
+
+        return `
+          <div class="evidence-item" draggable="true" data-id="${item.id}" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:10px;"><span class="drag-handle">☰</span><strong>证据 ${index+1}</strong></div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn" style="padding:2px 8px; background:#1890ff" onclick="moveEvidence(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button>
+                <button class="btn" style="padding:2px 8px; background:#1890ff" onclick="moveEvidence(${index}, 1)" ${index === evidenceItems.length - 1 ? 'disabled' : ''}>↓</button>
+                <button class="btn-danger" style="padding:2px 8px;" onclick="removeEvidenceItem(${item.id})">删除</button>
+              </div>
+            </div>
+            <input type="text" value="${item.name}" onchange="updateEvidence(${item.id}, 'name', this.value)" placeholder="证据名称">
+            <div class="row" style="margin-top:5px">
+              <input type="text" class="col" list="source-list" value="${item.source}" onchange="updateEvidence(${item.id}, 'source', this.value)" placeholder="来源">
+              <input type="text" class="col" list="form-list" value="${item.evidenceForm}" onchange="updateEvidence(${item.id}, 'evidenceForm', this.value)" placeholder="形式">
+              <input type="text" class="col" value="${item.pageRange}" onchange="updateEvidence(${item.id}, 'pageRange', this.value)" placeholder="页码">
+            </div>
+            <select onchange="handleGroupChange(${item.id}, this.value)" style="margin:10px 0">
+              <option value="">独立证据项目</option>
+              ${Object.keys(groups).map(gid => `<option value="${gid}" ${item.groupId === gid ? 'selected' : ''}>${groups[gid].name}</option>`).join('')}
+              <option value="new">+ 新建合并组</option>
+            </select>
+            <div style="margin-bottom: 5px;"><span style="font-size:11px; color:#999; margin-right:5px;">证明目的选填:</span>${templateTags}</div>
+            <textarea onchange="updateEvidence(${item.id}, 'legalFact', this.value)" placeholder="证明目的">${item.groupId ? groups[item.groupId].proof : item.legalFact}</textarea>
+          </div>`;
+      }).join('');
+    }
+
+    function applyTemplate(id, key) { const text = LAW_TEMPLATES[key]; if (text) { updateEvidence(id, 'legalFact', text); renderEvidenceItems(); } }
+    let draggedItemIdx = null;
+    function handleDragStart(e) { const item = e.target.closest('.evidence-item'); draggedItemIdx = evidenceItems.findIndex(i => i.id == item.dataset.id); item.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
+    function handleDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    function handleDragEnd(e) { e.target.closest('.evidence-item').classList.remove('dragging'); }
+    function handleDrop(e) { e.preventDefault(); const targetItem = e.target.closest('.evidence-item'); if (!targetItem) return; const targetIdx = evidenceItems.findIndex(i => i.id == targetItem.dataset.id); if (draggedItemIdx !== targetIdx) { const [removed] = evidenceItems.splice(draggedItemIdx, 1); evidenceItems.splice(targetIdx, 0, removed); renderEvidenceItems(); saveData(); } }
+    function moveEvidence(index, dir) { const newIndex = index + dir; if (newIndex >= 0 && newIndex < evidenceItems.length) { const [item] = evidenceItems.splice(index, 1); evidenceItems.splice(newIndex, 0, item); renderEvidenceItems(); saveData(); } }
+    function updateEvidence(id, field, value) { const item = evidenceItems.find(i => i.id === id); if (item) { item[field] = value; if (field === 'legalFact' && item.groupId) { groups[item.groupId].proof = value; renderEvidenceItems(); } saveData(); } }
+    function handleGroupChange(id, val) { if (val === 'new') { const name = prompt('组名:'); if (name) { const gid = 'g' + Date.now(); groups[gid] = { name, proof: '' }; updateEvidence(id, 'groupId', gid); } } else { updateEvidence(id, 'groupId', val); } renderEvidenceItems(); }
+    function removeEvidenceItem(id) { evidenceItems = evidenceItems.filter(i => i.id !== id); renderEvidenceItems(); saveData(); }
+    function resetForm() { if (confirm('确定清空内容？')) { localStorage.clear(); location.reload(); } }
+
+    function generateEvidenceList() {
+      const sorted = [...evidenceItems].sort((a, b) => (a.groupId || 'z').localeCompare(b.groupId || 'z'));
+      const groupCounts = {}; sorted.forEach(i => { if(i.groupId) groupCounts[i.groupId] = (groupCounts[i.groupId]||0)+1; });
+      let currentGid = null;
+      const tbody = sorted.map((item, idx) => {
+        let proofCell = '';
+        if (item.groupId) { if (item.groupId !== currentGid) { currentGid = item.groupId; proofCell = `<td class="proof-td" rowspan="${groupCounts[item.groupId]}" contenteditable="true">${groups[item.groupId].proof}</td>`; } }
+        else { proofCell = `<td class="proof-td" contenteditable="true">${item.legalFact}</td>`; }
+        return `<tr><td class="seq-td" contenteditable="true" style="text-align:center;">${idx+1}</td><td class="name-td" contenteditable="true">${item.name}</td>${proofCell}<td class="source-td" contenteditable="true">${item.source}</td><td class="form-td" contenteditable="true">${item.evidenceForm}</td><td class="page-td" contenteditable="true">${item.pageRange}</td><td class="remark-td" contenteditable="true"></td></tr>`;
+      }).join('');
+      document.getElementById('outputContent').innerHTML = `<div class="a4-preview"><h2>证据清单</h2><table><thead><tr style="background:#f2f2f2;"><th class="seq-td">序号</th><th class="name-td">证据名称</th><th class="proof-td">证明目的</th><th class="source-td">来源</th><th class="form-td">形式</th><th class="page-td">页码</th><th class="remark-td">备注</th></tr></thead><tbody>${tbody}</tbody></table><div class="signature-row"><div class="signature-box">提交人：<span class="signature-line" contenteditable="true"></span></div></div><div class="signature-row" style="margin-top:10px"><div class="signature-box">日&nbsp;&nbsp;&nbsp;&nbsp;期：<span class="signature-line" contenteditable="true"></span></div></div></div>`;
+      document.getElementById('outputSection').classList.add('show');
+      updateStyles();
+    }
+
+    function updateStyles() {
+      const fs = document.getElementById('fontSizeSlider').value, lh = document.getElementById('lineHeightSlider').value / 10, mg = document.getElementById('marginSlider').value, bw = document.getElementById('borderWidthSlider').value / 10;
+      document.getElementById('fontSizeValue').textContent = fs + 'pt'; document.getElementById('lineHeightValue').textContent = lh; document.getElementById('marginValue').textContent = mg + 'mm'; document.getElementById('borderWidthValue').textContent = bw + 'pt';
+      const preview = document.querySelector('.a4-preview');
+      if (preview) {
+        preview.style.padding = mg + 'mm'; preview.style.fontSize = fs + 'pt';
+        preview.querySelectorAll('th, td').forEach(c => { c.style.fontSize = fs + 'pt'; c.style.lineHeight = lh; c.style.borderWidth = bw + 'pt'; });
+        const wS = document.getElementById('colSeq').value, wN = document.getElementById('colName').value, wP = document.getElementById('colProof').value, wSo = document.getElementById('colSource').value, wF = document.getElementById('colForm').value, wPa = document.getElementById('colPage').value, wR = document.getElementById('colRemark').value;
+        document.getElementById('colSeqValue').textContent = wS + '%'; document.getElementById('colNameValue').textContent = wN + '%'; document.getElementById('colProofValue').textContent = wP + '%'; document.getElementById('colSourceValue').textContent = wSo + '%'; document.getElementById('colFormValue').textContent = wF + '%'; document.getElementById('colPageValue').textContent = wPa + '%'; document.getElementById('colRemarkValue').textContent = wR + '%';
+        preview.querySelectorAll('.seq-td').forEach(c => c.style.width = wS + '%'); preview.querySelectorAll('.name-td').forEach(c => c.style.width = wN + '%'); preview.querySelectorAll('.proof-td').forEach(c => c.style.width = wP + '%'); preview.querySelectorAll('.source-td').forEach(c => c.style.width = wSo + '%'); preview.querySelectorAll('.form-td').forEach(c => c.style.width = wF + '%'); preview.querySelectorAll('.page-td').forEach(c => c.style.width = wPa + '%'); preview.querySelectorAll('.remark-td').forEach(c => c.style.width = wR + '%');
+      }
+      let styleTag = document.getElementById('printStyleTag'); if (!styleTag) { styleTag = document.createElement('style'); styleTag.id = 'printStyleTag'; document.head.appendChild(styleTag); }
+      styleTag.textContent = `@media print { @page { margin: ${mg}mm; } }`;
+    }
+
+    function resetAllStyles() { document.getElementById('fontSizeSlider').value = 11; document.getElementById('lineHeightSlider').value = 16; document.getElementById('marginSlider').value = 15; document.getElementById('borderWidthSlider').value = 5; document.getElementById('colSeq').value = 5; document.getElementById('colName').value = 20; document.getElementById('colProof').value = 35; document.getElementById('colSource').value = 10; document.getElementById('colForm').value = 10; document.getElementById('colPage').value = 10; document.getElementById('colRemark').value = 10; updateStyles(); }
+
+    function exportWord() {
+      const content = document.getElementById('outputContent').innerHTML, fs = document.getElementById('fontSizeSlider').value, lh = document.getElementById('lineHeightSlider').value / 10, bw = document.getElementById('borderWidthSlider').value / 10;
+      const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset="UTF-8"><style>@page { size: A4; margin: 15mm; } body { font-family: "SimSun"; font-size: ${fs}pt; line-height: ${lh}; } h2 { text-align: center; } table { width: 100%; border-collapse: collapse; margin-bottom: 20px; } th, td { border: ${bw}pt solid windowtext; padding: 5pt; vertical-align: top; } thead { display: table-header-group; } th { background: #f2f2f2; font-weight: bold; } .signature-row { text-align: right; margin-top: 15px; } .signature-box { display: inline-block; text-align: left; min-width: 250px; } .signature-line { border-bottom: 1px solid #000; display: inline-block; width: 180px; min-height: 1.5em; }</style></head><body>${content}</body></html>`;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '证据清单.doc'; a.click();
+    }
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>

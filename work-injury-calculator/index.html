@@ -1,0 +1,893 @@
+dao<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>妙妙小工具 - 工伤赔偿计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #aaa;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .radio-item:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .radio-item input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .radio-item input[type="radio"]:checked + span {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .radio-item:has(input[type="radio"]:checked) {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 12px;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-summary .label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .result-summary .amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .result-details {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item .name {
+            color: #555;
+        }
+
+        .result-item .value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-item .value.highlight {
+            color: #667eea;
+        }
+
+        .result-item .value.gray {
+            color: #999;
+            font-weight: 400;
+        }
+
+        .result-item .name.gray {
+            color: #999;
+        }
+
+        .injury-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .injury-type.one {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .injury-type.four {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .injury-type.five-six {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .injury-type.seven {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .injury-type.ten {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        .note strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .result-summary .amount {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ 妙妙小工具 - 工伤赔偿计算器</h1>
+            <p>根据《工伤保险条例》及相关规定计算工伤赔偿金额</p>
+        </div>
+
+        <div class="content">
+            <!-- 个人信息 -->
+            <div class="section">
+                <h2 class="section-title">个人信息</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="name" placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>年龄</label>
+                        <input type="number" id="age" placeholder="请输入年龄" min="16" max="65">
+                    </div>
+                    <div class="form-group">
+                        <label>受伤/解除合同年份</label>
+                        <select id="year">
+                            <option value="2025">2025年</option>
+                            <option value="2024">2024年</option>
+                            <option value="2023">2023年</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>月平均工资（元）</label>
+                        <input type="number" id="salary" placeholder="请输入税前月工资" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>所在地区</label>
+                        <select id="province">
+                            <option value="">请选择地区</option>
+                            <option value="beijing">北京</option>
+                            <option value="shanghai">上海</option>
+                            <option value="guangdong">广东</option>
+                            <option value="jiangsu">江苏</option>
+                            <option value="zhejiang">浙江</option>
+                            <option value="shandong">山东</option>
+                            <option value="sichuan">四川</option>
+                            <option value="hubei">湖北</option>
+                            <option value="hunan">湖南</option>
+                            <option value="henan">河南</option>
+                            <option value="hebei">河北</option>
+                            <option value="other">其他地区</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 受伤情况 -->
+            <div class="section">
+                <h2 class="section-title">受伤情况</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>工伤类型</label>
+                        <div class="radio-group" id="injuryType">
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="none">
+                                <span>无伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level1">
+                                <span>一级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level2">
+                                <span>二级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level3">
+                                <span>三级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level4">
+                                <span>四级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level5">
+                                <span>五级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level6">
+                                <span>六级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level7">
+                                <span>七级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level8">
+                                <span>八级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level9">
+                                <span>九级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="level10">
+                                <span>十级伤残</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="injuryType" value="death">
+                                <span>工亡</span>
+                            </label>
+                        </div>
+                        <p class="hint">请根据劳动能力鉴定委员会出具的《劳动能力鉴定结论书》选择伤残等级</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 停工留薪情况 -->
+            <div class="section">
+                <h2 class="section-title">停工留薪及医疗情况</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>停工留薪期（月）</label>
+                        <input type="number" id="stopWorkMonths" placeholder="一般不超过12个月" min="0" max="24">
+                    </div>
+                    <div class="form-group">
+                        <label>住院天数</label>
+                        <input type="number" id="hospitalDays" placeholder="请输入住院天数" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>医疗费（元）</label>
+                        <input type="number" id="medicalExpense" placeholder="符合工伤保险目录的费用" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>护理天数</label>
+                        <input type="number" id="nursingDays" placeholder="需护理的天数" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 其他情况 -->
+            <div class="section">
+                <h2 class="section-title">其他费用</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>交通费（元）</label>
+                        <input type="number" id="transportExpense" placeholder="就医交通费用" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>食宿费（元）</label>
+                        <input type="number" id="accommodationExpense" placeholder="就医食宿费用" min="0" step="0.01">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>辅助器具费（元）</label>
+                        <input type="number" id="equipmentExpense" placeholder="如假肢、轮椅等" min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 劳动关系 -->
+            <div class="section">
+                <h2 class="section-title">劳动关系状态</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>是否解除劳动合同</label>
+                        <div class="radio-group" id="terminateContractGroup">
+                            <label class="radio-item">
+                                <input type="radio" name="terminateContract" value="no" checked>
+                                <span>否（保留劳动关系）</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="terminateContract" value="yes">
+                                <span>是（解除劳动关系）</span>
+                            </label>
+                        </div>
+                        <p class="hint">解除劳动关系后，方可享受一次性工伤医疗补助金和一次性伤残就业补助金</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-calculate" onclick="calculate()">计算赔偿金额</button>
+
+            <!-- 计算结果 -->
+            <div class="result" id="result">
+                <h3 class="result-title">💰 赔偿计算结果</h3>
+                <div class="result-summary">
+                    <div class="label">预估赔偿总额</div>
+                    <div class="amount" id="totalAmount">¥0.00</div>
+                    <div id="injuryTypeTag"></div>
+                </div>
+                <div class="result-details" id="resultDetails"></div>
+                <div class="note">
+                    <strong>⚠️ 温馨提示：</strong>
+                    1. 本计算结果仅供参考，具体赔偿金额以当地社会保险经办机构核定为准。<br>
+                    2. 一次性工伤医疗补助金和一次性伤残就业补助金标准因地区而异，请咨询当地人社部门。<br>
+                    3. 工亡赔偿金额按上年度全国城镇居民人均可支配收入的20倍计算，另加6个月丧葬补助金。<br>
+                    4. 如有争议，可申请劳动仲裁或向人民法院提起诉讼。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 各地区社平工资历史数据 (单位：元/月)
+        // 2025年数据基于2024年社平；2024年数据基于2023年社平；2023年数据基于2022年社平。
+        const avgSalariesData = {
+            2025: {
+                beijing: 11937, shanghai: 12307, guangdong: 10952, jiangsu: 8500, zhejiang: 8310,
+                shandong: 7359, sichuan: 7518, hubei: 7000, hunan: 6711, henan: 6260, hebei: 6678, other: 7000
+            },
+            2024: {
+                beijing: 11297, shanghai: 12183, guangdong: 10577, jiangsu: 8200, zhejiang: 8020,
+                shandong: 7069, sichuan: 7200, hubei: 6800, hunan: 6500, henan: 6000, hebei: 6400, other: 6800
+            },
+            2023: {
+                beijing: 10628, shanghai: 11396, guangdong: 10000, jiangsu: 7800, zhejiang: 7437,
+                shandong: 6633, sichuan: 6900, hubei: 6500, hunan: 6200, henan: 5800, hebei: 6100, other: 6500
+            }
+        };
+
+        // 全国统一：一次性伤残补助金标准（本人工资的倍数）
+        const disabilityAllowance = {
+            none: 0,
+            level1: 27, level2: 25, level3: 23, level4: 21,
+            level5: 18, level6: 16, level7: 13, level8: 11, level9: 9, level10: 7,
+            death: 0
+        };
+
+        // 各省一次性工伤医疗补助金和一次性伤残就业补助金标准
+        // 格式：{ medical: {level5: ..., ...}, employment: {level5: ..., ...}, baseType: 'avg'/'self'/'fixed' }
+        // baseType: 'avg' (社平工资), 'self' (本人工资), 'fixed' (定额, 单位：元)
+        const provinceStandards = {
+            beijing: {
+                baseType: 'avg',
+                medical: { level5: 18, level6: 15, level7: 12, level8: 9, level9: 6, level10: 3 },
+                employment: { level5: 18, level6: 15, level7: 12, level8: 9, level9: 6, level10: 3 }
+            },
+            shanghai: {
+                baseType: 'avg',
+                medical: { level5: 18, level6: 15, level7: 12, level8: 9, level9: 6, level10: 3 },
+                employment: { level5: 18, level6: 15, level7: 12, level8: 9, level9: 6, level10: 3 }
+            },
+            guangdong: {
+                baseType: 'self', // 广东以本人工资为基数（有上下限，此处简化处理）
+                medical: { level5: 10, level6: 8, level7: 6, level8: 4, level9: 2, level10: 1 },
+                employment: { level5: 50, level6: 40, level7: 25, level8: 15, level9: 8, level10: 4 }
+            },
+            jiangsu: {
+                baseType: 'fixed', // 江苏为定额
+                medical: { level5: 200000, level6: 160000, level7: 120000, level8: 80000, level9: 50000, level10: 30000 },
+                employment: { level5: 95000, level6: 85000, level7: 45000, level8: 35000, level9: 25000, level10: 15000 }
+            },
+            zhejiang: {
+                baseType: 'avg',
+                medical: { level5: 30, level6: 25, level7: 10, level8: 7, level9: 4, level10: 2 },
+                employment: { level5: 30, level6: 25, level7: 10, level8: 7, level9: 4, level10: 2 }
+            },
+            shandong: {
+                baseType: 'avg',
+                medical: { level5: 22, level6: 18, level7: 13, level8: 10, level9: 7, level10: 4 },
+                employment: { level5: 36, level6: 30, level7: 20, level8: 16, level9: 12, level10: 8 }
+            },
+            sichuan: {
+                baseType: 'avg',
+                medical: { level5: 14, level6: 12, level7: 10, level8: 8, level9: 6, level10: 4 },
+                employment: { level5: 60, level6: 48, level7: 26, level8: 18, level9: 10, level10: 6 }
+            },
+            hubei: {
+                baseType: 'avg',
+                medical: { level5: 22, level6: 18, level7: 12, level8: 10, level9: 8, level10: 6 },
+                employment: { level5: 34, level6: 28, level7: 20, level8: 16, level9: 12, level10: 8 }
+            },
+            hunan: {
+                baseType: 'self', // 湖南以本人工资为基数
+                medical: { level5: 24, level6: 18, level7: 15, level8: 10, level9: 8, level10: 6 },
+                employment: { level5: 36, level6: 30, level7: 15, level8: 10, level9: 8, level10: 6 }
+            },
+            henan: {
+                baseType: 'avg',
+                medical: { level5: 16, level6: 14, level7: 12, level8: 10, level9: 8, level10: 6 },
+                employment: { level5: 56, level6: 46, level7: 36, level8: 26, level9: 16, level10: 6 }
+            },
+            hebei: {
+                baseType: 'avg',
+                medical: { level5: 44, level6: 38, level7: 26, level8: 20, level9: 14, level10: 8 },
+                employment: { level5: 22, level6: 16, level7: 10, level8: 8, level9: 6, level10: 4 }
+            },
+            other: {
+                baseType: 'avg', // 默认标准
+                medical: { level5: 10, level6: 8, level7: 6, level8: 4, level9: 2, level10: 1 },
+                employment: { level5: 20, level6: 16, level7: 12, level8: 8, level9: 4, level10: 2 }
+            }
+        };
+
+        // 获取输入值
+        function getValue(id) {
+            const el = document.getElementById(id);
+            return el ? parseFloat(el.value) || 0 : 0;
+        }
+
+        // 获取选中的工伤类型
+        function getInjuryType() {
+            const checked = document.querySelector('input[name="injuryType"]:checked');
+            return checked ? checked.value : 'none';
+        }
+
+        // 计算赔偿金额
+        function calculate() {
+            const salary = getValue('salary');
+            const province = document.getElementById('province').value;
+            const year = document.getElementById('year').value;
+            const stopWorkMonths = getValue('stopWorkMonths');
+            const hospitalDays = getValue('hospitalDays');
+            const nursingDays = getValue('nursingDays');
+            const medicalExpense = getValue('medicalExpense');
+            const transportExpense = getValue('transportExpense');
+            const accommodationExpense = getValue('accommodationExpense');
+            const equipmentExpense = getValue('equipmentExpense');
+            const terminateContract = document.querySelector('input[name="terminateContract"]:checked').value;
+            const injuryType = getInjuryType();
+
+            // 验证必填项
+            if (!salary) {
+                alert('请输入月平均工资');
+                return;
+            }
+            if (!province) {
+                alert('请选择所在地区');
+                return;
+            }
+
+            // 获取该地区当年社平工资
+            const yearData = avgSalariesData[year] || avgSalariesData[2025];
+            const avgSalary = yearData[province] || yearData.other;
+
+            // 计算调整后的本人工资（封顶保底逻辑）
+            // 依据：《工伤保险条例》第六十四条
+            const minSalary = avgSalary * 0.6;
+            const maxSalary = avgSalary * 3;
+            let adjustedSalary = salary;
+            let salaryNote = '';
+
+            if (salary < minSalary) {
+                adjustedSalary = minSalary;
+                salaryNote = '(已按社平工资60%保底)';
+            } else if (salary > maxSalary) {
+                adjustedSalary = maxSalary;
+                salaryNote = '(已按社平工资300%封顶)';
+            }
+
+            // 计算各项赔偿
+            const result = {
+                items: []
+            };
+
+            // 1. 停工留薪期工资 (通常按原工资发，不应用封顶保底，除非地方法规另有规定。此处保持原工资)
+            if (stopWorkMonths > 0) {
+                const stopWorkSalary = salary * stopWorkMonths;
+                result.items.push({ name: '停工留薪期工资', value: stopWorkSalary });
+            }
+
+            // 2. 住院伙食补助费（假设每天50元）
+            if (hospitalDays > 0) {
+                const mealAllowance = hospitalDays * 50;
+                result.items.push({ name: '住院伙食补助费', value: mealAllowance });
+            }
+
+            // 3. 生活护理费（假设每天100元）
+            if (nursingDays > 0) {
+                const nursingCost = nursingDays * 100;
+                result.items.push({ name: '护理费', value: nursingCost });
+            }
+
+            // 4. 医疗费
+            if (medicalExpense > 0) {
+                result.items.push({ name: '医疗费', value: medicalExpense });
+            }
+
+            // 5. 交通费
+            if (transportExpense > 0) {
+                result.items.push({ name: '交通费', value: transportExpense });
+            }
+
+            // 6. 食宿费
+            if (accommodationExpense > 0) {
+                result.items.push({ name: '食宿费', value: accommodationExpense });
+            }
+
+            // 7. 辅助器具费
+            if (equipmentExpense > 0) {
+                result.items.push({ name: '辅助器具费', value: equipmentExpense });
+            }
+
+            // 工亡处理
+            if (injuryType === 'death') {
+                // 假设上年度全国城镇居民人均可支配收入为5000元/月
+                const deathCompensation = 5000 * 12 * 20; // 20倍
+                const funeralAllowance = avgSalary * 6; // 6个月社平工资
+
+                result.items.push({
+                    name: '一次性工亡补助金',
+                    value: deathCompensation,
+                    highlight: true
+                });
+                result.items.push({
+                    name: '丧葬补助金',
+                    value: funeralAllowance,
+                    highlight: true
+                });
+            } else {
+                // 8. 一次性伤残补助金 (基数：本人工资，应用封顶保底)
+                const disabilityMonths = disabilityAllowance[injuryType] || 0;
+                if (disabilityMonths > 0) {
+                    const disabilityAmount = adjustedSalary * disabilityMonths;
+                    result.items.push({
+                        name: '一次性伤残补助金 ' + salaryNote,
+                        value: disabilityAmount,
+                        highlight: true
+                    });
+                }
+
+                // 获取当前省份的标准
+                const standard = provinceStandards[province] || provinceStandards.other;
+                const medicalStd = standard.medical[injuryType];
+                const employmentStd = standard.employment[injuryType];
+
+                // 计算潜在的补助金金额
+                let medicalAmount = 0;
+                if (medicalStd !== undefined) {
+                    if (standard.baseType === 'fixed') {
+                        medicalAmount = medicalStd;
+                    } else if (standard.baseType === 'self') {
+                        // 广东湖南等地按本人工资计算，也应应用封顶保底
+                        medicalAmount = adjustedSalary * medicalStd;
+                    } else { // 'avg'
+                        medicalAmount = avgSalary * medicalStd;
+                    }
+                }
+
+                let employmentAmount = 0;
+                if (employmentStd !== undefined) {
+                    if (standard.baseType === 'fixed') {
+                        employmentAmount = employmentStd;
+                    } else if (standard.baseType === 'self') {
+                        // 广东湖南等地按本人工资计算，也应应用封顶保底
+                        employmentAmount = adjustedSalary * employmentStd;
+                    } else { // 'avg'
+                        employmentAmount = avgSalary * employmentStd;
+                    }
+                }
+
+                // 9. 一次性工伤医疗补助金
+                if (medicalAmount > 0) {
+                    if (terminateContract === 'yes') {
+                        result.items.push({
+                            name: '一次性工伤医疗补助金',
+                            value: medicalAmount,
+                            highlight: true
+                        });
+                    } else {
+                        result.items.push({
+                            name: '一次性工伤医疗补助金 (需解除劳动关系)',
+                            value: medicalAmount,
+                            gray: true
+                        });
+                    }
+                }
+
+                // 10. 一次性伤残就业补助金
+                if (employmentAmount > 0) {
+                    if (terminateContract === 'yes') {
+                        result.items.push({
+                            name: '一次性伤残就业补助金',
+                            value: employmentAmount,
+                            highlight: true
+                        });
+                    } else {
+                        result.items.push({
+                            name: '一次性伤残就业补助金 (需解除劳动关系)',
+                            value: employmentAmount,
+                            gray: true
+                        });
+                    }
+                }
+            }
+
+            // 计算总额 (不包含 gray 项目)
+            const total = result.items.reduce((sum, item) => item.gray ? sum : sum + item.value, 0);
+            result.total = total;
+
+            // 显示结果
+            displayResult(result, injuryType);
+        }
+
+        // 显示计算结果
+        function displayResult(result, injuryType) {
+            const resultDiv = document.getElementById('result');
+            const totalAmountEl = document.getElementById('totalAmount');
+            const detailsEl = document.getElementById('resultDetails');
+            const injuryTypeTagEl = document.getElementById('injuryTypeTag');
+
+            // 显示总额
+            totalAmountEl.textContent = '¥' + formatMoney(result.total);
+
+            // 显示工伤类型标签
+            const injuryTypeNames = {
+                none: '无伤残',
+                level1: '一级伤残',
+                level2: '二级伤残',
+                level3: '三级伤残',
+                level4: '四级伤残',
+                level5: '五级伤残',
+                level6: '六级伤残',
+                level7: '七级伤残',
+                level8: '八级伤残',
+                level9: '九级伤残',
+                level10: '十级伤残',
+                death: '工亡'
+            };
+
+            const typeClasses = {
+                level1: 'one',
+                level2: 'one',
+                level3: 'one',
+                level4: 'four',
+                level5: 'five-six',
+                level6: 'five-six',
+                level7: 'seven',
+                level8: 'seven',
+                level9: 'ten',
+                level10: 'ten',
+                death: 'one'
+            };
+
+            injuryTypeTagEl.innerHTML = `<span class="injury-type ${typeClasses[injuryType] || ''}">${injuryTypeNames[injuryType]}</span>`;
+
+            // 显示详细项目
+            let detailsHtml = '';
+            result.items.forEach(item => {
+                detailsHtml += `
+                    <div class="result-item">
+                        <span class="name ${item.gray ? 'gray' : ''}">${item.name}</span>
+                        <span class="value ${item.highlight ? 'highlight' : ''} ${item.gray ? 'gray' : ''}">¥${formatMoney(item.value)}</span>
+                    </div>
+                `;
+            });
+            detailsEl.innerHTML = detailsHtml;
+
+            // 显示结果区域
+            resultDiv.classList.add('show');
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function formatMoney(amount) {
+            return amount.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    </script>
+</body>
+</html>

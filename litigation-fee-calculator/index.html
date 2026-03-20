@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国诉讼费计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input[type="number"] {
+            font-family: monospace;
+            font-size: 18px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group input {
+            padding-right: 60px;
+        }
+
+        .input-group .suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-weight: 500;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-value.highlight {
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .sub-options {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .sub-options.show {
+            display: block;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .range-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .quick-presets {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: #e0e0e0;
+            border-color: #ccc;
+        }
+
+        .disclaimer {
+            margin-top: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(51, 51, 51, 0.95);
+            color: white;
+            text-align: center;
+            padding: 12px 20px;
+            font-size: 14px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .watermark a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .watermark a:hover {
+            text-decoration: underline;
+        }
+
+        body {
+            padding-bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>中国诉讼费计算器</h1>
+            <p>依据《诉讼费用交纳办法》（国务院令第481号）</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" data-tab="property">财产案件</button>
+                <button class="tab" data-tab="non-property">非财产案件</button>
+                <button class="tab" data-tab="execution">执行申请费</button>
+                <button class="tab" data-tab="preservation">申请保全费</button>
+            </div>
+
+            <!-- 财产案件 -->
+            <div class="form-section active" id="property">
+                <div class="form-group">
+                    <label>争议金额（财产请求金额）</label>
+                    <div class="quick-presets">
+                        <button class="preset-btn" data-value="10000">1万元</button>
+                        <button class="preset-btn" data-value="50000">5万元</button>
+                        <button class="preset-btn" data-value="100000">10万元</button>
+                        <button class="preset-btn" data-value="500000">50万元</button>
+                        <button class="preset-btn" data-value="1000000">100万元</button>
+                        <button class="preset-btn" data-value="5000000">500万元</button>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="propertyAmount" placeholder="请输入金额" min="0">
+                        <span class="suffix">元</span>
+                    </div>
+                    <div class="range-info">
+                        <span>不超过1万元：50元</span>
+                        <span>1万-10万：2.5%</span>
+                    </div>
+                    <div class="range-info">
+                        <span>10万-20万：2%</span>
+                        <span>20万-50万：1.5%</span>
+                        <span>50万-100万：1%</span>
+                    </div>
+                    <div class="range-info">
+                        <span>100万-200万：0.9%</span>
+                        <span>200万-500万：0.8%</span>
+                        <span>500万-1000万：0.7%</span>
+                    </div>
+                    <div class="range-info">
+                        <span>1000万-2000万：0.6%</span>
+                        <span>2000万以上：0.5%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>案件类型</label>
+                    <select id="propertyType">
+                        <option value="civil">民事案件</option>
+                        <option value="administrative">行政案件</option>
+                        <option value="knowledge">知识产权案件（无争议金额）</option>
+                    </select>
+                </div>
+                <div class="form-group" id="knowledgeFeeGroup" style="display: none;">
+                    <label>知识产权案件有争议金额部分</label>
+                    <div class="input-group">
+                        <input type="number" id="knowledgeAmount" placeholder="请输入争议金额" min="0">
+                        <span class="suffix">元</span>
+                    </div>
+                    <p class="note">无争议金额部分：750-1500元</p>
+                </div>
+                <button class="btn-calculate" onclick="calculateProperty()">计算诉讼费</button>
+            </div>
+
+            <!-- 非财产案件 -->
+            <div class="form-section" id="non-property">
+                <div class="form-group">
+                    <label>案件类型</label>
+                    <select id="nonPropertyType" onchange="toggleNonPropertySubOptions()">
+                        <option value="divorce">离婚案件</option>
+                        <option value="personality">侵害人格权</option>
+                        <option value="labor">劳动争议</option>
+                        <option value="copyright">著作权侵权</option>
+                        <option value="trademark">商标侵权</option>
+                        <option value="patent">专利侵权</option>
+                        <option value="administrative-np">行政案件（非财产）</option>
+                        <option value="other">其他非财产案件</option>
+                    </select>
+                </div>
+
+                <!-- 离婚案件子选项 -->
+                <div class="sub-options" id="divorceOptions">
+                    <div class="form-group">
+                        <label>涉及财产分割</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" name="divorceProperty" value="no" checked>
+                                不涉及或财产总额不超过20万元
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="divorceProperty" value="yes">
+                                财产总额超过20万元
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="divorceAmountGroup" style="display: none;">
+                        <label>财产分割金额（超过20万元部分）</label>
+                        <div class="input-group">
+                            <input type="number" id="divorceAmount" placeholder="请输入金额" min="0">
+                            <span class="suffix">元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 劳动争议子选项 -->
+                <div class="sub-options" id="laborOptions">
+                    <div class="form-group">
+                        <label>案件性质</label>
+                        <select id="laborType">
+                            <option value="normal">普通劳动争议</option>
+                            <option value="confirm">劳动关系确认</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 知识产权子选项 -->
+                <div class="sub-options" id="ipOptions">
+                    <div class="form-group">
+                        <label>争议金额</label>
+                        <div class="input-group">
+                            <input type="number" id="ipAmount" placeholder="请输入争议金额" min="0">
+                            <span class="suffix">元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calculateNonProperty()">计算诉讼费</button>
+            </div>
+
+            <!-- 执行申请费 -->
+            <div class="form-section" id="execution">
+                <div class="form-group">
+                    <label>执行标的金额</label>
+                    <div class="quick-presets">
+                        <button class="preset-btn" data-value="10000">1万元</button>
+                        <button class="preset-btn" data-value="50000">5万元</button>
+                        <button class="preset-btn" data-value="100000">10万元</button>
+                        <button class="preset-btn" data-value="500000">50万元</button>
+                        <button class="preset-btn" data-value="1000000">100万元</button>
+                        <button class="preset-btn" data-value="5000000">500万元</button>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="executionAmount" placeholder="请输入执行标的金额" min="0">
+                        <span class="suffix">元</span>
+                    </div>
+                    <p class="note">没有执行金额或者价额的：每件50-500元</p>
+                    <div class="range-info">
+                        <span>不超过1万元：50元</span>
+                        <span>1万-50万：1.5%</span>
+                    </div>
+                    <div class="range-info">
+                        <span>50万-500万：1%</span>
+                        <span>500万-1000万：0.5%</span>
+                        <span>1000万以上：0.1%</span>
+                    </div>
+                </div>
+                <button class="btn-calculate" onclick="calculateExecution()">计算执行费</button>
+            </div>
+
+            <!-- 申请保全费 -->
+            <div class="form-section" id="preservation">
+                <div class="form-group">
+                    <label>保全标的金额</label>
+                    <div class="quick-presets">
+                        <button class="preset-btn" data-value="10000">1万元</button>
+                        <button class="preset-btn" data-value="50000">5万元</button>
+                        <button class="preset-btn" data-value="100000">10万元</button>
+                        <button class="preset-btn" data-value="500000">50万元</button>
+                        <button class="preset-btn" data-value="1000000">100万元</button>
+                        <button class="preset-btn" data-value="5000000">500万元</button>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="preservationAmount" placeholder="请输入保全标的金额" min="0">
+                        <span class="suffix">元</span>
+                    </div>
+                    <p class="note">每件最多不超过5000元</p>
+                    <div class="range-info">
+                        <span>不超过1000元：30元</span>
+                        <span>1000元-10万：1%</span>
+                    </div>
+                    <div class="range-info">
+                        <span>10万以上：0.5%</span>
+                    </div>
+                </div>
+                <button class="btn-calculate" onclick="calculatePreservation()">计算保全费</button>
+            </div>
+
+            <!-- 计算结果 -->
+            <div class="result" id="result">
+                <div class="result-title">计算结果</div>
+                <div id="resultContent"></div>
+            </div>
+
+            <div class="disclaimer">
+                免责声明：本计算器仅供参考，实际诉讼费用以法院核定为准。<br>
+                依据《诉讼费用交纳办法》（国务院令第481号）制定
+            </div>
+        </div>
+    </div>
+
+    <div class="watermark">
+        制作者：杜冠甫律师 | 更多AI法律领域工具及知识，请访问 <a href="https://Duguanfu.Cloud" target="_blank">Duguanfu.Cloud</a>
+    </div>
+
+    <script>
+        // 标签切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                document.getElementById('result').classList.remove('show');
+            });
+        });
+
+        // 预设金额按钮
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = btn.closest('.form-group').querySelector('input[type="number"]');
+                if (input) input.value = btn.dataset.value;
+            });
+        });
+
+        // 财产案件类型变化
+        document.getElementById('propertyType').addEventListener('change', function() {
+            const knowledgeGroup = document.getElementById('knowledgeFeeGroup');
+            knowledgeGroup.style.display = this.value === 'knowledge' ? 'block' : 'none';
+        });
+
+        // 非财产案件子选项
+        function toggleNonPropertySubOptions() {
+            const type = document.getElementById('nonPropertyType').value;
+            document.querySelectorAll('.sub-options').forEach(opt => opt.classList.remove('show'));
+
+            if (type === 'divorce') {
+                document.getElementById('divorceOptions').classList.add('show');
+            } else if (type === 'labor') {
+                document.getElementById('laborOptions').classList.add('show');
+            } else if (type === 'copyright' || type === 'trademark' || type === 'patent') {
+                document.getElementById('ipOptions').classList.add('show');
+            }
+        }
+
+        // 离婚财产分割选项
+        document.querySelectorAll('input[name="divorceProperty"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('divorceAmountGroup').style.display = this.value === 'yes' ? 'block' : 'none';
+            });
+        });
+
+        // 格式化金额
+        function formatMoney(num) {
+            if (num === null || num === undefined || isNaN(num)) return '0';
+            return num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // 显示结果
+        function showResult(html) {
+            const result = document.getElementById('result');
+            const content = document.getElementById('resultContent');
+            content.innerHTML = html;
+            result.classList.add('show');
+            result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 计算财产案件诉讼费
+        function calculateProperty() {
+            const amount = parseFloat(document.getElementById('propertyAmount').value) || 0;
+            const type = document.getElementById('propertyType').value;
+            let fee = 0;
+            let details = [];
+
+            if (amount <= 0) {
+                fee = 50;
+                details.push('争议金额不超过1万元：50元');
+            } else if (amount <= 10000) {
+                fee = 50;
+                details.push('争议金额不超过1万元：50元');
+            } else if (amount <= 100000) {
+                fee = 50 + (amount - 10000) * 0.025;
+                details.push('1万元以下：50元');
+                details.push(`${formatMoney(10000)}-${formatMoney(amount)}：(${formatMoney(amount - 10000)} × 2.5%) = ${formatMoney((amount - 10000) * 0.025)}元`);
+            } else if (amount <= 200000) {
+                fee = 50 + 90000 * 0.025 + (amount - 100000) * 0.02;
+                details.push('1万元以下：50元');
+                details.push(`1万-10万：90000元 × 2.5% = ${formatMoney(90000 * 0.025)}元`);
+                details.push(`${formatMoney(100000)}-${formatMoney(amount)}：(${formatMoney(amount - 100000)} × 2%) = ${formatMoney((amount - 100000) * 0.02)}元`);
+            } else if (amount <= 500000) {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + (amount - 200000) * 0.015;
+                details.push('1万元以下：50元');
+                details.push(`1万-10万：${formatMoney(90000 * 0.025)}元`);
+                details.push(`10万-20万：${formatMoney(100000 * 0.02)}元`);
+                details.push(`${formatMoney(200000)}-${formatMoney(amount)}：(${formatMoney(amount - 200000)} × 1.5%) = ${formatMoney((amount - 200000) * 0.015)}元`);
+            } else if (amount <= 1000000) {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + (amount - 500000) * 0.01;
+                details.push('基础分段费用：' + formatMoney(50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015) + '元');
+                details.push(`${formatMoney(500000)}-${formatMoney(amount)}：(${formatMoney(amount - 500000)} × 1%) = ${formatMoney((amount - 500000) * 0.01)}元`);
+            } else if (amount <= 2000000) {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + (amount - 1000000) * 0.009;
+                details.push('基础分段费用：' + formatMoney(50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01) + '元');
+                details.push(`${formatMoney(1000000)}-${formatMoney(amount)}：(${formatMoney(amount - 1000000)} × 0.9%) = ${formatMoney((amount - 1000000) * 0.009)}元`);
+            } else if (amount <= 5000000) {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + (amount - 2000000) * 0.008;
+                details.push('基础分段费用：' + formatMoney(50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009) + '元');
+                details.push(`${formatMoney(2000000)}-${formatMoney(amount)}：(${formatMoney(amount - 2000000)} × 0.8%) = ${formatMoney((amount - 2000000) * 0.008)}元`);
+            } else if (amount <= 10000000) {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + (amount - 5000000) * 0.007;
+                details.push('基础分段费用：' + formatMoney(50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008) + '元');
+                details.push(`${formatMoney(5000000)}-${formatMoney(amount)}：(${formatMoney(amount - 5000000)} × 0.7%) = ${formatMoney((amount - 5000000) * 0.007)}元`);
+            } else if (amount <= 20000000) {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + 5000000 * 0.007 + (amount - 10000000) * 0.006;
+                details.push('基础分段费用：' + formatMoney(50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + 5000000 * 0.007) + '元');
+                details.push(`${formatMoney(10000000)}-${formatMoney(amount)}：(${formatMoney(amount - 10000000)} × 0.6%) = ${formatMoney((amount - 10000000) * 0.006)}元`);
+            } else {
+                fee = 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + 5000000 * 0.007 + 10000000 * 0.006 + (amount - 20000000) * 0.005;
+                details.push('基础分段费用：' + formatMoney(50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + 5000000 * 0.007 + 10000000 * 0.006) + '元');
+                details.push(`${formatMoney(20000000)}以上：(${formatMoney(amount - 20000000)} × 0.5%) = ${formatMoney((amount - 20000000) * 0.005)}元`);
+            }
+
+            // 知识产权案件
+            if (type === 'knowledge') {
+                const knowledgeAmount = parseFloat(document.getElementById('knowledgeAmount').value) || 0;
+                const baseFee = 750; // 无争议金额部分
+                const ipFee = knowledgeAmount > 0 ? calculatePropertyFee(knowledgeAmount) : 0;
+                const totalFee = baseFee + ipFee;
+
+                let html = `
+                    <div class="result-row">
+                        <span class="result-label">案件类型</span>
+                        <span class="result-value">知识产权案件</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">无争议金额部分</span>
+                        <span class="result-value">${formatMoney(baseFee)}元</span>
+                    </div>
+                `;
+                if (ipFee > 0) {
+                    html += `
+                        <div class="result-row">
+                            <span class="result-label">争议金额部分</span>
+                            <span class="result-value">${formatMoney(ipFee)}元</span>
+                        </div>
+                    `;
+                }
+                html += `
+                    <div class="result-row">
+                        <span class="result-label">诉讼费</span>
+                        <span class="result-value highlight">${formatMoney(totalFee)}元</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>计算说明：</strong><br>
+                        知识产权民事案件，没有争议金额的：每件750-1500元（按最低值计算）<br>
+                        有争议金额的，按财产案件的标准交纳
+                    </div>
+                `;
+                showResult(html);
+                return;
+            }
+
+            let html = `
+                <div class="result-row">
+                    <span class="result-label">案件类型</span>
+                    <span class="result-value">${type === 'civil' ? '民事案件' : '行政案件'}</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">争议金额</span>
+                    <span class="result-value">${formatMoney(amount)}元</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">诉讼费</span>
+                    <span class="result-value highlight">${formatMoney(fee)}元</span>
+                </div>
+                <div class="info-box">
+                    <strong>计算明细：</strong><br>
+                    ${details.join('<br>')}
+                </div>
+            `;
+
+            if (amount > 20000000) {
+                html += `
+                    <div class="info-box">
+                        <strong>提示：</strong>根据办法规定，超过2000万元的案件，减半收取
+                    </div>
+                `;
+            }
+
+            showResult(html);
+        }
+
+        // 辅助函数：计算财产分段费用
+        function calculatePropertyFee(amount) {
+            if (amount <= 10000) return 50;
+            if (amount <= 100000) return 50 + (amount - 10000) * 0.025;
+            if (amount <= 200000) return 50 + 90000 * 0.025 + (amount - 100000) * 0.02;
+            if (amount <= 500000) return 50 + 90000 * 0.025 + 100000 * 0.02 + (amount - 200000) * 0.015;
+            if (amount <= 1000000) return 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + (amount - 500000) * 0.01;
+            if (amount <= 2000000) return 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + (amount - 1000000) * 0.009;
+            if (amount <= 5000000) return 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + (amount - 2000000) * 0.008;
+            if (amount <= 10000000) return 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + (amount - 5000000) * 0.007;
+            if (amount <= 20000000) return 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + 5000000 * 0.007 + (amount - 10000000) * 0.006;
+            return 50 + 90000 * 0.025 + 100000 * 0.02 + 300000 * 0.015 + 500000 * 0.01 + 1000000 * 0.009 + 3000000 * 0.008 + 5000000 * 0.007 + 10000000 * 0.006 + (amount - 20000000) * 0.005;
+        }
+
+        // 计算非财产案件诉讼费
+        function calculateNonProperty() {
+            const type = document.getElementById('nonPropertyType').value;
+            let fee = 0;
+            let typeName = '';
+            let description = '';
+
+            switch (type) {
+                case 'divorce':
+                    typeName = '离婚案件';
+                    const hasProperty = document.querySelector('input[name="divorceProperty"]:checked').value === 'yes';
+                    if (hasProperty) {
+                        const propertyAmount = parseFloat(document.getElementById('divorceAmount').value) || 0;
+                        const feeBase = 300;
+                        const feeOver = propertyAmount > 0 ? propertyAmount * 0.005 : 0;
+                        fee = feeBase + feeOver;
+                        description = `离婚案件：每件300元 + 财产超过20万元部分 × 0.5%<br>超过20万元部分：${formatMoney(propertyAmount)}元 × 0.5% = ${formatMoney(feeOver)}元`;
+                    } else {
+                        fee = 300;
+                        description = '离婚案件不涉及财产分割或财产总额不超过20万元：每件300元';
+                    }
+                    break;
+
+                case 'personality':
+                    typeName = '侵害人格权案件';
+                    fee = 1000;
+                    description = '侵害姓名权、名称权、肖像权、名誉权、荣誉权以及其他人格权的案件：每件1000元';
+                    break;
+
+                case 'labor':
+                    typeName = '劳动争议案件';
+                    const laborType = document.getElementById('laborType').value;
+                    if (laborType === 'confirm') {
+                        fee = 10;
+                        description = '劳动争议案件：每件10元';
+                    } else {
+                        fee = 10;
+                        description = '劳动争议案件：每件10元';
+                    }
+                    break;
+
+                case 'copyright':
+                case 'trademark':
+                case 'patent':
+                    const ipAmount = parseFloat(document.getElementById('ipAmount').value) || 0;
+                    const ipTypeMap = { 'copyright': '著作权', 'trademark': '商标权', 'patent': '专利权' };
+                    typeName = ipTypeMap[type] + '侵权纠纷';
+                    if (ipAmount <= 0) {
+                        fee = 1000;
+                        description = `${typeName}没有争议金额：每件1000元`;
+                    } else {
+                        fee = calculatePropertyFee(ipAmount);
+                        description = `${typeName}有争议金额：按财产案件标准计算`;
+                    }
+                    break;
+
+                case 'administrative-np':
+                    typeName = '行政案件（非财产）';
+                    fee = 50;
+                    description = '行政案件：每件50元';
+                    break;
+
+                case 'other':
+                    typeName = '其他非财产案件';
+                    fee = 80;
+                    description = '其他非财产案件：每件80元';
+                    break;
+            }
+
+            let html = `
+                <div class="result-row">
+                    <span class="result-label">案件类型</span>
+                    <span class="result-value">${typeName}</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">诉讼费</span>
+                    <span class="result-value highlight">${formatMoney(fee)}元</span>
+                </div>
+                <div class="info-box">
+                    <strong>计算说明：</strong><br>
+                    ${description}
+                </div>
+            `;
+
+            showResult(html);
+        }
+
+        // 计算执行申请费
+        function calculateExecution() {
+            const amount = parseFloat(document.getElementById('executionAmount').value) || 0;
+            let fee = 0;
+            let details = [];
+
+            if (amount <= 0) {
+                fee = 50;
+                details.push('没有执行金额或者价额：每件50-500元（按最低值计算）');
+            } else if (amount <= 10000) {
+                fee = 50;
+                details.push('不超过1万元：50元');
+            } else if (amount <= 500000) {
+                fee = 50 + (amount - 10000) * 0.015;
+                details.push('1万元以下：50元');
+                details.push(`${formatMoney(10000)}-${formatMoney(amount)}：(${formatMoney(amount - 10000)} × 1.5%) = ${formatMoney((amount - 10000) * 0.015)}元`);
+            } else if (amount <= 1000000) {
+                fee = 50 + 490000 * 0.015 + (amount - 500000) * 0.01;
+                details.push('基础分段费用：' + formatMoney(50 + 490000 * 0.015) + '元');
+                details.push(`${formatMoney(500000)}-${formatMoney(amount)}：(${formatMoney(amount - 500000)} × 1%) = ${formatMoney((amount - 500000) * 0.01)}元`);
+            } else if (amount <= 5000000) {
+                fee = 50 + 490000 * 0.015 + 500000 * 0.01 + (amount - 1000000) * 0.005;
+                details.push('基础分段费用：' + formatMoney(50 + 490000 * 0.015 + 500000 * 0.01) + '元');
+                details.push(`${formatMoney(1000000)}-${formatMoney(amount)}：(${formatMoney(amount - 1000000)} × 0.5%) = ${formatMoney((amount - 1000000) * 0.005)}元`);
+            } else {
+                fee = 50 + 490000 * 0.015 + 500000 * 0.01 + 4000000 * 0.005 + (amount - 5000000) * 0.001;
+                details.push('基础分段费用：' + formatMoney(50 + 490000 * 0.015 + 500000 * 0.01 + 4000000 * 0.005) + '元');
+                details.push(`${formatMoney(5000000)}以上：(${formatMoney(amount - 5000000)} × 0.1%) = ${formatMoney((amount - 5000000) * 0.001)}元`);
+            }
+
+            let html = `
+                <div class="result-row">
+                    <span class="result-label">执行标的金额</span>
+                    <span class="result-value">${formatMoney(amount)}元</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">执行申请费</span>
+                    <span class="result-value highlight">${formatMoney(fee)}元</span>
+                </div>
+                <div class="info-box">
+                    <strong>计算明细：</strong><br>
+                    ${details.join('<br>')}
+                </div>
+                <div class="info-box">
+                    <strong>特别说明：</strong><br>
+                    执行申请费执行后由被执行人负担，申请时申请人不需预交
+                </div>
+            `;
+
+            showResult(html);
+        }
+
+        // 计算申请保全费
+        function calculatePreservation() {
+            const amount = parseFloat(document.getElementById('preservationAmount').value) || 0;
+            let fee = 0;
+            let details = [];
+
+            if (amount <= 1000) {
+                fee = 30;
+                details.push('不超过1000元：30元');
+            } else if (amount <= 100000) {
+                fee = 30 + (amount - 1000) * 0.01;
+                details.push('1000元以下：30元');
+                details.push(`${formatMoney(1000)}-${formatMoney(amount)}：(${formatMoney(amount - 1000)} × 1%) = ${formatMoney((amount - 1000) * 0.01)}元`);
+            } else {
+                fee = 30 + 99000 * 0.01 + (amount - 100000) * 0.005;
+                details.push('基础分段费用：' + formatMoney(30 + 99000 * 0.01) + '元');
+                details.push(`${formatMoney(100000)}以上：(${formatMoney(amount - 100000)} × 0.5%) = ${formatMoney((amount - 100000) * 0.005)}元`);
+            }
+
+            // 最高不超过5000元
+            const cappedFee = Math.min(fee, 5000);
+            const isCapped = fee > 5000;
+
+            let html = `
+                <div class="result-row">
+                    <span class="result-label">保全标的金额</span>
+                    <span class="result-value">${formatMoney(amount)}元</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">申请保全费</span>
+                    <span class="result-value highlight">${formatMoney(cappedFee)}元</span>
+                </div>
+                <div class="info-box">
+                    <strong>计算明细：</strong><br>
+                    ${details.join('<br>')}
+                </div>
+                ${isCapped ? `
+                <div class="info-box">
+                    <strong>提示：</strong>申请保全费每件最多不超过5000元，已按最高限收取
+                </div>
+                ` : ''}
+            `;
+
+            showResult(html);
+        }
+    </script>
+</body>
+</html>

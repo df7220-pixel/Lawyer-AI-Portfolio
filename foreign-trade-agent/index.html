@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Demo - B2B外贸线索深度分析系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #fefce8;
+            --sidebar-bg: #fffbeb;
+            --accent-color: #f59e0b;
+            --accent-hover: #d97706;
+            --text-main: #1e293b;
+            --text-muted: #4b5563;
+            --border-color: #fef08a;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Layout Structure */
+        .sidebar {
+            width: 380px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.02);
+            position: relative;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: var(--bg-color);
+        }
+
+        /* Header in Sidebar */
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: white;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            background: -webkit-linear-gradient(#ea580c, #c2410c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Chat History Area */
+        .chat-history {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--accent-color);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.agent {
+            align-self: flex-start;
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+        }
+
+        .message.system {
+            align-self: center;
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* Log items in chat */
+        .log-entry {
+            display: flex;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .log-tag {
+            font-weight: bold;
+            color: var(--accent-color);
+            min-width: 60px;
+        }
+
+        /* Actions Grid/Overlay */
+        #actions-container {
+            padding: 1rem;
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .action-btn {
+            background: white;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        /* Input Box */
+        .input-area {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        button#send-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Right Content Panel Styling */
+        #report-display {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            min-height: 100%;
+            display: none;
+        }
+
+        .welcome-screen {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* Mermaid/Markdown tweaks */
+        .mermaid {
+            background: #fffbeb;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            display: flex;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        #report-display h1,
+        #report-display h2,
+        #report-display h3 {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        /* Password Overlay */
+        #password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fefce8;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .pw-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .pw-input {
+            width: 200px;
+            text-align: center;
+            margin: 1.5rem 0;
+            letter-spacing: 15px;
+            font-size: 24px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay">
+        <div class="pw-box">
+            <div style="font-size: 40px; margin-bottom: 20px;">🛡️</div>
+            <h3 style="margin: 0;">内部演示系统</h3>
+            <p style="color: #94a3b8; font-size: 14px;">请输入准入密码以继续</p>
+            <input type="password" id="pw-field" class="pw-input" maxlength="3"
+                onkeypress="if(event.key==='Enter') checkPw()">
+            <br>
+            <button onclick="checkPw()"
+                style="width: 100%; background: var(--accent-color); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">验证并进入</button>
+        </div>
+    </div>
+    <!-- Sidebar / Chat -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>✨ AI 外贸背调决策仓</h2>
+        </div>
+
+        <div class="chat-history" id="chat">
+            <div class="message agent">你好！我是你的外贸智能 Agent。请输入目标客户的<b>全称或邮箱</b>，我将为您深度穿透其组织背景。</div>
+        </div>
+
+        <div id="actions-container">
+            <button class="action-btn" onclick="triggerAction('draft_email')">📝 撰写定制开发信</button>
+            <button class="action-btn" onclick="triggerAction('deep_search')">🔍 深度战略分析</button>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="输入邮箱 (如 andy@warrenswoodworks.com)..."
+                onkeypress="if(event.key==='Enter') sendMessage()">
+            <button id="send-btn" onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+
+    <!-- Main Content / Report -->
+    <div class="main-content">
+        <div id="welcome" class="welcome-screen">
+            <div style="font-size: 64px; margin-bottom: 20px;">🕵️‍♂️</div>
+            <h3>等待指令中...</h3>
+            <p>在左侧输入邮箱开始公司分析，报告将在此处全屏渲染。</p>
+        </div>
+        <div id="report-display"></div>
+    </div>
+
+    <script type="module">
+        import mermaid from 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: { htmlLabels: false, curve: 'basis' },
+            themeVariables: { nodePadding: 30 }
+        });
+        window.mermaid = mermaid;
+
+        async function checkPw() {
+            const val = document.getElementById('pw-field').value;
+            try {
+                const response = await fetch('/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: val })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('password-overlay').style.display = 'none';
+                } else {
+                    alert('密码无效！');
+                }
+            } catch (e) {
+                alert('服务器连接失败');
+            }
+        }
+        window.checkPw = checkPw;
+    </script>
+
+    <script>
+        let currentContext = "";
+        let currentEmail = "";
+
+        function addMessage(role, content, isLog = false) {
+            const chat = document.getElementById('chat');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}`;
+
+            if (isLog) {
+                msgDiv.innerHTML = `<div class="log-entry"><span class="log-tag">Searching</span><span>内容正在载入...</span></div>`;
+            } else {
+                msgDiv.innerHTML = content;
+            }
+
+            chat.appendChild(msgDiv);
+            chat.scrollTop = chat.scrollHeight;
+            return msgDiv;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            addMessage('user', text);
+
+            if (text.includes('@')) {
+                startEnrichment(text);
+            } else {
+                addMessage('agent', '请提供一个有效的电子邮箱地址，以便我开始深度溯源分析。');
+            }
+        }
+
+        async function startEnrichment(email) {
+            currentEmail = email;
+            const statusMsg = addMessage('agent', '收到指令，正在启动全球多维情报引擎...', false);
+            const actions = document.getElementById('actions-container');
+            actions.style.display = 'none';
+
+            try {
+                const response = await fetch('/enrich', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    addMessage('agent', `<span style="color:red">❌ 错误：${data.error}</span>`);
+                    return;
+                }
+
+                // Show step-by-step logs in chat
+                for (let log of data.logs) {
+                    await new Promise(r => setTimeout(r, 600));
+                    addMessage('agent', `<div class="log-entry"><span class="log-tag">${log.action}</span> <span>${log.text}</span></div>`);
+                }
+
+                // Render result on right
+                await new Promise(r => setTimeout(r, 600));
+                renderReport(data.result);
+                currentContext = data.result;
+
+                addMessage('agent', '<b>分析报告已在侧屏生成。</b> 您现在可以进行进一步的操作了：');
+                actions.style.display = 'flex';
+
+            } catch (err) {
+                addMessage('agent', '无法连接到分析引擎：' + err);
+            }
+        }
+
+        async function renderReport(md) {
+            const welcome = document.getElementById('welcome');
+            const display = document.getElementById('report-display');
+            welcome.style.display = 'none';
+            display.style.display = 'block';
+
+            // Parse markdown and handle mermaid
+            const mermaidRegex = /```mermaid\n([\s\S]*?)```/g;
+            let mermaidBlocks = [];
+            let i = 0;
+            let htmlText = md.replace(mermaidRegex, (m, code) => {
+                const blockId = `mermaid-block-${i++}`;
+                mermaidBlocks.push({ id: blockId, code });
+                return `<div id="${blockId}"></div>`;
+            });
+
+            display.innerHTML = marked.parse(htmlText);
+
+            // Render Mermaid
+            for (let block of mermaidBlocks) {
+                try {
+                    const { svg } = await window.mermaid.render(`m-${block.id}`, block.code);
+                    document.getElementById(block.id).innerHTML = `<div class="mermaid">${svg}</div>`;
+                } catch (e) {
+                    document.getElementById(block.id).innerHTML = `<pre>绘图错误: ${e.message}</pre>`;
+                }
+            }
+            display.scrollTop = 0;
+        }
+
+        async function triggerAction(type) {
+            addMessage('user', type === 'draft_email' ? '📝 帮我给他们写封开发信' : '🔍 进行更深度的竞争分析');
+            const loadingMsg = addMessage('agent', '正在调取 GLM-4.7 算力进行智能生成...', false);
+
+            try {
+                const response = await fetch('/action', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: currentEmail, context: currentContext, action_type: type })
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    loadingMsg.innerHTML = '❌ 生成失败：' + data.error;
+                } else {
+                    loadingMsg.innerHTML = marked.parse(data.answer);
+                    loadingMsg.innerHTML += `<div style="font-size:10px; color:#94a3b8; margin-top:10px;">消耗算力: ${data.tokens} Tokens</div>`;
+                }
+            } catch (err) {
+                loadingMsg.innerHTML = '服务请求超时。';
+            }
+        }
+    </script>
+</body>
+
+</html>
